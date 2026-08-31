@@ -1,0 +1,13 @@
+<!-- Wazuh custom correlation rule -->
+<!-- Correlates repeated Suricata alerts from the same source IP -->
+<!-- Adjusted from the originally planned frequency=8 (see README) -->
+
+<group name="local,syslog,">
+  <rule id="100100" level="12">
+    <if_matched_sid>86601</if_matched_sid>
+    <same_source_ip />
+    <description>Multiple Suricata alerts from the same source IP</description>
+    <frequency>2</frequency>
+    <timeframe>300</timeframe>
+  </rule>
+</group>

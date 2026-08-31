@@ -1,0 +1,10 @@
+# Custom Suricata detection rules — local SID range 1000000-1999999
+# reserved to avoid collision with installed rulesets
+
+alert tcp $HOME_NET any -> $HOME_NET 22 (msg:"LOCAL SSH Brute Force Attempt"; flow:to_server; flags:S; threshold: type both, track by_src, count 5, seconds 60; classtype:attempted-recon; sid:1000001; rev:1;)
+
+alert tcp $HOME_NET any -> $HOME_NET any (msg:"LOCAL Nmap SYN Scan Detected"; flow:to_server; flags:S; threshold: type both, track by_src, count 20, seconds 30; classtype:attempted-recon; sid:1000002; rev:1;)
+
+alert tcp $HOME_NET any -> 192.168.10.10 389 (msg:"LOCAL Excessive LDAP Queries to DC"; flow:to_server; threshold: type both, track by_src, count 10, seconds 60; classtype:attempted-recon; sid:1000003; rev:1;)
+
+alert tcp $HOME_NET any -> $HOME_NET 3389 (msg:"LOCAL RDP Brute Force Attempt"; flow:to_server; flags:S; threshold: type both, track by_src, count 5, seconds 60; classtype:attempted-recon; sid:1000004; rev:1;)

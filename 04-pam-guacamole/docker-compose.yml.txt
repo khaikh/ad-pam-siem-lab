@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: guac-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: guacamole_db
+      POSTGRES_USER: guacamole_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - guacnet
+    volumes:
+      - guac-db-data:/var/lib/postgresql/data
+
+  guacd:
+    image: guacamole/guacd
+    container_name: guacd
+    restart: unless-stopped
+    networks:
+      - guacnet
+    volumes:
+      - ./recordings:/recordings
+
+  guacamole:
+    image: guacamole/guacamole
+    container_name: guacamole
+    restart: unless-stopped
+    depends_on:
+      - guacd
+      - postgres
+    environment:
+      GUACD_HOSTNAME: guacd
+      POSTGRESQL_HOSTNAME: postgres
+      POSTGRESQL_DATABASE: guacamole_db
+      POSTGRESQL_USER: guacamole_user
+      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD}
+      LDAP_HOSTNAME: 192.168.10.10
+      LDAP_PORT: 389
+      LDAP_USER_BASE_DN: "CN=Users, DC=cs407, DC=local"
+      LDAP_USERNAME_ATTRIBUTE: sAMAccountName
+      LDAP_SEARCH_BIND_DN: "CN=svc-guacamole-ldap,CN=Users,DC=cs407,DC=local"
+      LDAP_SEARCH_BIND_PASSWORD: ${LDAP_BIND_PASSWORD}
+      TOTP_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    networks:
+      - guacnet
+
+networks:
+  guacnet:
+    driver: bridge
+
+volumes:
+  guac-db-data:
